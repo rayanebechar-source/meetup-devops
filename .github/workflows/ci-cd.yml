@@ -4,7 +4,10 @@
 name: ci-cd
 
 on:
-  # TODO : déclencher sur push vers main, et sur pull_request vers main
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,10 +19,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # TODO : installer Python 3.12 (actions/setup-python@v5)
-      # TODO : pip install -r requirements-dev.txt
-      # TODO : ruff check .
-      # TODO : pytest -v
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer les dépendances
+        run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Tests (pytest)
+        run: pytest -v
 
   # ÉTAPE 3 (après avoir créé DOCKERHUB_USERNAME et DOCKERHUB_TOKEN) :
   # build-push:
